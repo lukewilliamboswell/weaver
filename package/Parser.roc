@@ -14,7 +14,7 @@ Parser := [].{
 
 	parse_args : List(Path) -> List(ParsedArg)
 	parse_args = |args| {
-		starting_state = { parsed_args: [], pass_through: KeepParsing }
+		starting_state = { parsed_args: List.with_capacity(args.len()), pass_through: KeepParsing }
 
 		state_after =
 			args

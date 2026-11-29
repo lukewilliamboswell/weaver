@@ -24,7 +24,7 @@ Extract := [].{
 		starting_state = {
 			action: GetParam,
 			values: [],
-			remaining_args: [],
+			remaining_args: List.with_capacity(args.len()),
 		}
 
 		state_after = Extract.extract_param_loop(args, starting_state, param)?
@@ -92,7 +92,7 @@ Extract := [].{
 		starting_state = {
 			action: FindOption,
 			values: [],
-			remaining_args: [],
+			remaining_args: List.with_capacity(args.len()),
 		}
 
 		state_after = Extract.extract_option_loop(args, starting_state, option)?

@@ -153,16 +153,23 @@ Builder(data, from_action, to_action) := {
 		# after the subcommand's name belong to that subcommand alone, so the
 		# left side only sees the arguments before it. Whatever the left side
 		# leaves of those is put back in front of the name for the right side.
-		level_options = left_options.concat(right_options)
-		split_args = |args|
+		# Only that case keeps a list of this level's options: a closure that
+		# held one at every combination would make a CLI of n options keep n
+		# lists of up to n options, and copy each of them while it is built.
+		split_args =
 			match (left_subcommands, right_subcommands) {
-				(NoSubcommands, HasSubcommands({ commands, .. })) =>
-					match Extract.find_subcommand_boundary(args, level_options, commands.map(|(name, _)| name)) {
-						Ok(index) => { own: args.take_first(index), rest: args.drop_first(index) }
-						Err(NotFound) => { own: args, rest: [] }
-					}
+				(NoSubcommands, HasSubcommands({ commands, .. })) => {
+					level_options = left_options.concat(right_options)
+					names = commands.map(|(name, _)| name)
 
-				_other => { own: args, rest: [] }
+					|args|
+						match Extract.find_subcommand_boundary(args, level_options, names) {
+							Ok(index) => { own: args.take_first(index), rest: args.drop_first(index) }
+							Err(NotFound) => { own: args, rest: [] }
+						}
+				}
+
+				_other => |args| { own: args, rest: [] }
 			}
 
 		combined_parser = |{ args, subcommand_path: input_subcommand_path }| {

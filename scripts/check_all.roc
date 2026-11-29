@@ -52,7 +52,7 @@ check_compiler_pins! = || {
 			return Script.fail!("${stale} must not exist: this repository does not pin the package compiler")
 		}
 	}
-	for directory in ["package", "examples", "fuzz", "tests"] {
+	for directory in ["package", "examples", "fuzz", "bench", "tests"] {
 		for file in Files.roc_sources!(Path.utf8(directory))? {
 			if Headers.has_roc_pin(file.source) {
 				return Script.fail!("${Path.display(file.path)}: remove the `roc:` header field")
@@ -102,7 +102,7 @@ check_scripts! = |roc_stable| {
 
 check_package! = |roc| {
 	Script.section!("Package")?
-	roc.run!(["fmt", "--check", "package", "examples", "fuzz"])?
+	roc.run!(["fmt", "--check", "package", "examples", "fuzz", "bench"])?
 	roc.run!(["check", "package/main.roc", "--no-cache"])?
 	roc.run!(["test", "package/main.roc", "--no-cache"])
 }
