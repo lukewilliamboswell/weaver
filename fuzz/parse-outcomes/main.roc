@@ -1,9 +1,9 @@
 app [target] {
-	fuzz: platform "https://github.com/lukewilliamboswell/roc-fuzz/releases/download/0.6.2/3kyiehxxzwAsjM23uCQGJ3Hx7dAAdzSGtK3k9Jq7Egtu.tar.zst",
+	star: platform "../../../roc-fuzz/platform/main.roc",
 	weaver: "../../package/main.roc",
 }
 
-import fuzz.Fuzz
+import star.Fuzz
 import weaver.Cli
 import weaver.Opt
 import weaver.Param
