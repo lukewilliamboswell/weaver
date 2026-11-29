@@ -114,7 +114,11 @@ before treating a failure as yours.
 
 | Properties
 | `fuzz/<name>/main.roc`
-| A https://lukewilliamboswell.github.io/roc-fuzz/[roc-fuzz] target with a small `corpus/`; see <<search-for-inputs-nobody-thought-of>>.
+| A https://github.com/lukewilliamboswell/roc-star[roc-star] target with a small `corpus/`; see <<search-for-inputs-nobody-thought-of>>.
+
+| Performance
+| `bench/workloads.roc`
+| A `Bench.workload` or `Bench.scenario` in the suite; see <<measure-what-parsing-costs>>.
 
 | Script logic
 | `expect` in the modules under `scripts/src/`
@@ -144,7 +148,7 @@ and commented for someone reading it with no other context. A test belongs in
 == Search for inputs nobody thought of
 
 Each target under `fuzz/` states a rule that must hold for every input, and
-https://lukewilliamboswell.github.io/roc-fuzz/[roc-fuzz] searches for an input
+https://github.com/lukewilliamboswell/roc-star[roc-star] searches for an input
 that breaks it. The targets turn the fuzzer's bytes into a list of arguments,
 some of them not valid UTF-8, and parse them as a command line would. Every
 pull request only builds each target and replays its committed corpus. To
@@ -158,6 +162,27 @@ roc build --fuzz fuzz/<name>/main.roc --output=<name>
 
 When it finds a failure, fix the bug and keep the minimised input as an
 ordinary `expect` in the package.
+
+== Measure what parsing costs
+
+`bench/workloads.roc` holds roc-star workloads: command lines and CLIs built
+to load one part of the parser at a time, at sizes that double, so `bench`
+can say how each cost grows. Each option walks every argument still left, so
+the cost of a parse grows with the number of options times the number of
+arguments; the workloads grow one of them at a time, then both together.
+Build without `--fuzz` and with `--debug`:
+
+[source,sh]
+----
+roc build --debug bench/workloads.roc --output=weaver-bench
+./weaver-bench bench
+./weaver-bench bench 'options x arguments' --agent
+----
+
+Compare retired instructions and allocations before and after a change; wall
+time varies with whatever else the machine is doing. `--agent` prints one
+Markdown report and compares each workload with the last run at the same
+`--output` directory. Pull requests do not build the workloads.
 
 == Build this manual
 
